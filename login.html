@@ -1,0 +1,78 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>로그인 | 작은 굿즈샵</title>
+  <link rel="stylesheet" href="css/style.css" />
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script src="js/config.js"></script>
+  <script src="js/common.js"></script>
+</head>
+<body>
+  <header id="nav"></header>
+  <main class="container">
+    <div class="auth card">
+      <div class="tabs" role="tablist">
+        <button type="button" class="active" data-mode="login">로그인</button>
+        <button type="button" data-mode="signup">회원가입</button>
+      </div>
+      <form id="form">
+        <label for="email">이메일</label>
+        <input id="email" type="email" autocomplete="email" required />
+        <label for="password">비밀번호</label>
+        <input id="password" type="password" autocomplete="current-password" minlength="6" required />
+        <button class="btn block" id="submit" type="submit">로그인</button>
+        <p class="msg" id="msg" role="alert"></p>
+      </form>
+    </div>
+  </main>
+
+  <script>
+    let mode = "login";
+    const $ = (id) => document.getElementById(id);
+
+    // 로그인 후 돌아갈 페이지 (같은 사이트의 페이지만 허용)
+    const nextParam = new URLSearchParams(location.search).get("next") || "";
+    const next = /^[a-z]+\.html(\?[\w=&%-]*)?$/.test(nextParam) ? nextParam : "index.html";
+
+    const KO = {
+      "Invalid login credentials": "이메일 또는 비밀번호가 올바르지 않아요.",
+      "User already registered": "이미 가입된 이메일이에요. 로그인해 주세요.",
+      "Password should be at least 6 characters.": "비밀번호는 6자 이상이어야 해요.",
+    };
+
+    (async () => {
+      const user = await getUser();
+      if (user) { location.replace(next); return; }
+      renderNav(null);
+    })();
+
+    document.querySelectorAll(".tabs button").forEach((b) =>
+      b.addEventListener("click", () => {
+        mode = b.dataset.mode;
+        document.querySelectorAll(".tabs button").forEach((x) => x.classList.toggle("active", x === b));
+        $("submit").textContent = mode === "login" ? "로그인" : "회원가입";
+        $("password").autocomplete = mode === "login" ? "current-password" : "new-password";
+        $("msg").textContent = "";
+      })
+    );
+
+    $("form").addEventListener("submit", async (e) => {
+      e.preventDefault();
+      $("submit").disabled = true;
+      $("msg").textContent = "";
+      const cred = { email: $("email").value.trim(), password: $("password").value };
+      const { data, error } = mode === "login"
+        ? await sb.auth.signInWithPassword(cred)
+        : await sb.auth.signUp(cred);
+      if (error || !data.session) {
+        $("msg").textContent = KO[error?.message] || error?.message || "다시 시도해 주세요.";
+        $("submit").disabled = false;
+        return;
+      }
+      location.href = next;
+    });
+  </script>
+</body>
+</html>

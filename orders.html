@@ -1,0 +1,48 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>내 결제 내역 | 작은 굿즈샵</title>
+  <link rel="stylesheet" href="css/style.css" />
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script src="js/config.js"></script>
+  <script src="js/common.js"></script>
+</head>
+<body>
+  <header id="nav"></header>
+  <main class="container">
+    <h1>내 결제 내역</h1>
+    <p class="sub">최근 주문이 위에 보여요.</p>
+    <div class="table-wrap card" style="padding:0" id="list"><p class="empty">불러오는 중…</p></div>
+  </main>
+
+  <script>
+    (async () => {
+      const user = await requireLogin();
+      renderNav(user);
+
+      // 관리자도 이 페이지에서는 본인 주문만 보이도록 user_id로 거른다.
+      const { data, error } = await sb.from("orders").select("*")
+        .eq("user_id", user.id).order("created_at", { ascending: false });
+      const list = document.getElementById("list");
+      if (error) { list.innerHTML = `<p class="empty">내역을 불러오지 못했어요.</p>`; return; }
+      if (!data.length) { list.innerHTML = `<p class="empty">아직 결제 내역이 없어요. <a href="index.html">상품 보러 가기</a></p>`; return; }
+
+      list.innerHTML = `
+        <table>
+          <thead><tr><th>주문일시</th><th>상품</th><th>수량</th><th>금액</th><th>상태</th></tr></thead>
+          <tbody>${data.map((o) => `
+            <tr>
+              <td>${fmtDate(o.created_at)}</td>
+              <td>${esc(o.product_name)}</td>
+              <td class="num">${o.quantity}</td>
+              <td class="num">${won(o.amount)}</td>
+              <td>${statusBadge(o.status)}</td>
+            </tr>`).join("")}
+          </tbody>
+        </table>`;
+    })();
+  </script>
+</body>
+</html>

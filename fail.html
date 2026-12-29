@@ -1,0 +1,32 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>결제 실패 | 작은 굿즈샵</title>
+  <link rel="stylesheet" href="css/style.css" />
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script src="js/config.js"></script>
+  <script src="js/common.js"></script>
+</head>
+<body>
+  <header id="nav"></header>
+  <main class="container">
+    <div class="result card">
+      <div class="icon">⚠️</div>
+      <h1 id="title">결제가 완료되지 않았어요</h1>
+      <p class="sub" id="reason"></p>
+      <div class="actions"><a class="btn" href="index.html">상품으로 돌아가기</a></div>
+    </div>
+  </main>
+
+  <script>
+    const p = new URLSearchParams(location.search);
+    if (p.get("code") === "PAY_PROCESS_CANCELED") {
+      document.getElementById("title").textContent = "결제를 취소했어요";
+    }
+    document.getElementById("reason").textContent = p.get("message") || "";
+    getUser().then(renderNav);
+  </script>
+</body>
+</html>

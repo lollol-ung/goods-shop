@@ -1,0 +1,63 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>결제 확인 | 작은 굿즈샵</title>
+  <link rel="stylesheet" href="css/style.css" />
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script src="js/config.js"></script>
+  <script src="js/common.js"></script>
+</head>
+<body>
+  <header id="nav"></header>
+  <main class="container">
+    <div class="result card" id="box">
+      <div class="icon">⏳</div>
+      <h1>결제를 확인하고 있어요</h1>
+      <p class="sub">잠시만 기다려 주세요. 이 창을 닫지 마세요.</p>
+    </div>
+  </main>
+
+  <script>
+    const box = document.getElementById("box");
+    const p = new URLSearchParams(location.search);
+
+    (async () => {
+      const user = await requireLogin();
+      renderNav(user);
+
+      // 토스가 넘겨준 값을 서버(confirm-payment)에 보내 금액 확인 후 승인받는다.
+      const { data, error } = await sb.functions.invoke("confirm-payment", {
+        body: { paymentKey: p.get("paymentKey"), orderId: p.get("orderId"), amount: Number(p.get("amount")) },
+      });
+
+      if (error) {
+        let message = "결제 승인에 실패했어요.";
+        try { message = (await error.context.json()).message || message; } catch {}
+        box.innerHTML = `
+          <div class="icon">⚠️</div>
+          <h1>결제가 완료되지 않았어요</h1>
+          <p class="sub">${esc(message)}</p>
+          <div class="actions"><a class="btn" href="index.html">상품으로 돌아가기</a></div>`;
+        return;
+      }
+
+      const o = data.order;
+      box.innerHTML = `
+        <div class="icon">✅</div>
+        <h1>결제가 완료됐어요</h1>
+        <dl>
+          <dt>상품</dt><dd>${esc(o.product_name)} × ${o.quantity}</dd>
+          <dt>결제 금액</dt><dd>${won(o.amount)}</dd>
+          <dt>결제 수단</dt><dd>${esc(o.method || "-")}</dd>
+          <dt>주문번호</dt><dd>${esc(o.order_id)}</dd>
+        </dl>
+        <div class="actions">
+          <a class="btn" href="orders.html">내 결제 내역 보기</a>
+          <a class="btn ghost" href="index.html">쇼핑 계속하기</a>
+        </div>`;
+    })();
+  </script>
+</body>
+</html>

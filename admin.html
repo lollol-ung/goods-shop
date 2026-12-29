@@ -1,0 +1,67 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>관리자 | 작은 굿즈샵</title>
+  <link rel="stylesheet" href="css/style.css" />
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script src="js/config.js"></script>
+  <script src="js/common.js"></script>
+</head>
+<body>
+  <header id="nav"></header>
+  <main class="container" id="main">
+    <h1>전체 결제 내역</h1>
+    <p class="sub">모든 회원의 주문이에요.</p>
+    <div class="stats" id="stats"></div>
+    <div class="table-wrap card" style="padding:0" id="list"><p class="empty">불러오는 중…</p></div>
+  </main>
+
+  <script>
+    (async () => {
+      const user = await requireLogin();
+      renderNav(user);
+      const main = document.getElementById("main");
+
+      // 화면에서 막는 것은 안내용이고, 다른 회원 주문은 DB 권한(RLS) 때문에 관리자 외에는 애초에 조회되지 않는다.
+      if (!isAdmin(user)) {
+        main.innerHTML = `
+          <div class="result card">
+            <div class="icon">🔒</div>
+            <h1>관리자만 볼 수 있는 페이지예요</h1>
+            <div class="actions"><a class="btn" href="index.html">상품으로 돌아가기</a></div>
+          </div>`;
+        return;
+      }
+
+      const { data, error } = await sb.from("orders").select("*").order("created_at", { ascending: false });
+      const list = document.getElementById("list");
+      if (error) { list.innerHTML = `<p class="empty">내역을 불러오지 못했어요.</p>`; return; }
+
+      const paid = data.filter((o) => o.status === "PAID");
+      document.getElementById("stats").innerHTML = `
+        <div class="card"><b>${won(paid.reduce((s, o) => s + o.amount, 0))}</b><span>결제 완료 금액</span></div>
+        <div class="card"><b>${paid.length}건</b><span>결제 완료</span></div>
+        <div class="card"><b>${data.length}건</b><span>전체 주문 (미완료·실패 포함)</span></div>`;
+
+      if (!data.length) { list.innerHTML = `<p class="empty">아직 주문이 없어요.</p>`; return; }
+      list.innerHTML = `
+        <table>
+          <thead><tr><th>주문일시</th><th>회원 이메일</th><th>상품</th><th>수량</th><th>금액</th><th>결제 수단</th><th>상태</th></tr></thead>
+          <tbody>${data.map((o) => `
+            <tr>
+              <td>${fmtDate(o.created_at)}</td>
+              <td>${esc(o.user_email)}</td>
+              <td>${esc(o.product_name)}</td>
+              <td class="num">${o.quantity}</td>
+              <td class="num">${won(o.amount)}</td>
+              <td>${esc(o.method || "-")}</td>
+              <td>${statusBadge(o.status)}</td>
+            </tr>`).join("")}
+          </tbody>
+        </table>`;
+    })();
+  </script>
+</body>
+</html>
