@@ -27,7 +27,7 @@
         .eq("user_id", user.id).order("created_at", { ascending: false });
       const list = document.getElementById("list");
       if (error) { list.innerHTML = `<p class="empty">내역을 불러오지 못했어요.</p>`; return; }
-      if (!data.length) { list.innerHTML = `<p class="empty">아직 결제 내역이 없어요. <a href="index.html">상품 보러 가기</a></p>`; return; }
+      if (!data.length) { list.innerHTML = `<p class="empty">아직 결제 내역이 없어요. <a href="index.html">상품으로 돌아가기</a></p>`; return; }
 
       list.innerHTML = `
         <table>

@@ -18,20 +18,20 @@ body {
 }
 a { color: inherit; }
 button { font: inherit; }
-.container { max-width: 1000px; margin: 0 auto; padding: 0 20px; }
+.container { max-width: 1000px; margin: 0 auto; padding-left: 20px; padding-right: 20px; }
 main { padding: 40px 0 80px; }
 h1 { font-size: 1.7rem; margin-bottom: 6px; }
 .sub { color: var(--muted); margin-bottom: 28px; }
 
 /* 상단 메뉴 */
 #nav { background: var(--surface); border-bottom: 1px solid var(--line); }
-.nav { display: flex; align-items: center; justify-content: space-between; gap: 6px 12px; min-height: 64px; flex-wrap: wrap; padding-top: 10px; padding-bottom: 10px; }
-.brand { font-weight: 800; text-decoration: none; font-size: 1.1rem; }
-.nav nav { display: flex; align-items: center; gap: 4px 18px; flex-wrap: wrap; }
-.nav nav a { text-decoration: none; color: var(--muted); }
+.nav { display: flex; align-items: center; justify-content: space-between; gap: 8px 12px; min-height: 64px; flex-wrap: wrap; padding-top: 10px; padding-bottom: 10px; }
+.brand { display: inline-flex; align-items: center; min-height: 44px; font-weight: 800; text-decoration: none; font-size: 1.1rem; }
+.nav nav { display: flex; align-items: center; gap: 8px 18px; flex-wrap: wrap; }
+.nav nav a { display: inline-flex; align-items: center; justify-content: center; min-width: 44px; min-height: 44px; text-decoration: none; color: var(--muted); }
 .nav nav a.active, .nav nav a:hover { color: var(--accent); font-weight: 700; }
 .who { color: var(--muted); font-size: .88rem; }
-.link { background: none; border: 0; color: var(--muted); cursor: pointer; text-decoration: underline; }
+.link { min-height: 44px; background: none; border: 0; color: var(--muted); cursor: pointer; text-decoration: underline; }
 
 /* 버튼, 입력 */
 .btn {
@@ -65,7 +65,7 @@ label { display: block; font-weight: 600; margin: 14px 0 6px; }
 #checkout { margin-top: 32px; }
 .summary { display: flex; align-items: center; justify-content: space-between; gap: 16px; flex-wrap: wrap; }
 .qty { display: inline-flex; align-items: center; border: 1px solid var(--line); border-radius: 10px; overflow: hidden; }
-.qty button { width: 40px; height: 40px; border: 0; background: var(--bg); cursor: pointer; font-size: 1.1rem; }
+.qty button { width: 44px; height: 44px; border: 0; background: var(--bg); cursor: pointer; font-size: 1.1rem; }
 .qty span { min-width: 44px; text-align: center; font-weight: 700; }
 .total { font-size: 1.3rem; font-weight: 800; }
 .test-note { margin: 16px 0 4px; padding: 10px 14px; border-radius: 10px; background: #fff6dd; color: #6b4e00; font-size: .9rem; }
@@ -81,9 +81,9 @@ label { display: block; font-weight: 600; margin: 14px 0 6px; }
 .table-wrap { overflow-x: auto; }
 table { width: 100%; border-collapse: collapse; background: var(--surface); }
 th, td { padding: 12px 14px; border-bottom: 1px solid var(--line); text-align: left; white-space: nowrap; }
-th { font-size: .85rem; color: var(--muted); background: var(--bg); }
+th { font-size: .875rem; color: var(--muted); background: var(--bg); }
 td.num { text-align: right; }
-.badge { display: inline-block; padding: 3px 10px; border-radius: 999px; font-size: .8rem; font-weight: 700; }
+.badge { display: inline-block; padding: 3px 10px; border-radius: 999px; font-size: .875rem; font-weight: 700; }
 .badge.paid { background: #e3f4ea; color: var(--paid); }
 .badge.pending { background: #fff3d1; color: var(--pending); }
 .badge.failed { background: #fde5e2; color: var(--failed); }
