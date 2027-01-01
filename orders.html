@@ -31,14 +31,14 @@
 
       list.innerHTML = `
         <table>
-          <thead><tr><th>주문일시</th><th>상품</th><th>수량</th><th>금액</th><th>상태</th></tr></thead>
+          <thead><tr><th>주문일시</th><th>상품</th><th class="num">수량</th><th class="num">금액</th><th>상태</th></tr></thead>
           <tbody>${data.map((o) => `
             <tr>
-              <td>${fmtDate(o.created_at)}</td>
-              <td>${esc(o.product_name)}</td>
-              <td class="num">${o.quantity}</td>
-              <td class="num">${won(o.amount)}</td>
-              <td>${statusBadge(o.status)}</td>
+              <td data-label="주문일시">${fmtDate(o.created_at)}</td>
+              <td data-label="상품">${esc(o.product_name)}</td>
+              <td class="num" data-label="수량">${o.quantity}</td>
+              <td class="num" data-label="금액">${won(o.amount)}</td>
+              <td data-label="상태">${statusBadge(o.status)}</td>
             </tr>`).join("")}
           </tbody>
         </table>`;
